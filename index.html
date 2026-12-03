@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WordaMeetWas — Canlı Rastgele Görüntülü Sohbet</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    video {
+      background: #18181b;
+      object-fit: cover;
+    }
+    .mirror {
+      transform: scaleX(-1);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100">
+
+  <!-- Top Navbar -->
+  <header class="w-full border-b border-zinc-800/80 bg-zinc-950/90 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <button id="homeLogoBtn" type="button" title="Ana Sayfaya Dön" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition cursor-pointer">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-violet-600 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/20">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-base tracking-tight truncate">WordaMeetWas</span>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="onlineCounter" class="text-xs text-zinc-400 hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="onlineCounterText">501 çevrimiçi</span>
+        </span>
+        <button id="openPaymentHeaderBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 transition">
+          Kilidi Aç
+        </button>
+        <button id="openTermsAgainBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">
+          Sözleşme
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. LEGAL, PRIVACY & PAYMENT POLICY GATE MODAL -->
+  <div id="legalGate" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold text-white">WordaMeetWas — Kullanıcı Sözleşmesi, Gizlilik ve Ödeme Politikası</h1>
+          <p class="text-xs text-zinc-400 mt-0.5">15 acil kritik madde aşağıda yer almaktadır. Tüm 50 maddeyi görmek için "Hepsini Oku"ya dokunun.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">18+ Zorunlu</span>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed flex-1">
+        <ol id="termsList" class="list-decimal pl-5 space-y-2.5"></ol>
+
+        <div class="pt-2">
+          <button id="toggleAllTermsBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+            Hepsini Oku (50 Kritik Maddeyi Göster)
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-zinc-800 bg-zinc-950/60 space-y-3">
+        <label class="flex items-start gap-3 cursor-pointer select-none">
+          <input id="acceptTermsCheckbox" type="checkbox" class="mt-1 w-4 h-4 rounded border-zinc-700 bg-zinc-800 text-rose-500 focus:ring-rose-500 shrink-0" />
+          <span class="text-xs sm:text-sm text-zinc-200">
+            <strong>18 yaşından büyük olduğumu</strong>, WordaMeetWas Kullanıcı Sözleşmesi (50 madde), Gizlilik Politikası ve Ödeme Şartları'nı okuduğumu ve tüm şartları kayıtsız şartsız kabul ettiğimi onaylıyorum.
+          </span>
+        </label>
+        <button id="acceptTermsBtn" type="button" disabled class="w-full py-3 rounded-xl font-semibold text-sm bg-rose-600 text-white opacity-40 cursor-not-allowed transition hover:bg-rose-500">
+          Kabul Et ve Devam Et
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PROFILE & DEVICE SETUP LOBBY -->
+  <main id="lobbyView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Camera Preview Card -->
+      <div class="lg:col-span-7 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="relative aspect-video bg-zinc-950 flex items-center justify-center">
+          <video id="lobbyVideo" autoplay playsinline muted class="w-full h-full mirror hidden"></video>
+          <div id="lobbyCameraPlaceholder" class="text-center px-6 py-10 space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-400">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <p id="cameraStatusText" class="text-sm text-zinc-300 font-medium">Kamera ve mikrofon izni bekleniyor</p>
+            <p class="text-xs text-zinc-500 max-w-sm mx-auto">iPhone, iPad, Android veya bilgisayar fark etmez; cihazınız uygunsa kamera ve mikrofonu etkinleştirin.</p>
+            <button id="enableMediaBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition">
+              Kamera ve Mikrofonu Aç
+            </button>
+          </div>
+          <div id="lobbyMediaBadges" class="hidden absolute bottom-3 left-3 flex flex-col items-start gap-1.5">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/70 text-emerald-300 border border-emerald-500/30">Kamera Hazır</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/70 text-emerald-300 border border-emerald-500/30">Mikrofon Hazır</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile & FTF.live-Style Gender Selection Form -->
+      <div class="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-white">Sohbete Başla</h2>
+          <p class="text-xs text-zinc-400 mt-1">Kullanıcı adınızı ve ülkenizi belirleyin, ardından eşleşme filtrenizi seçin.</p>
+        </div>
+
+        <!-- Username & IP-Detected Country -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="usernameInput" class="text-xs font-medium text-zinc-300">Kullanıcı İsmi Girin</label>
+            <span id="vipBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40">
+              Özel: Kızlar Açık
+            </span>
+          </div>
+          <input id="usernameInput" type="text" maxlength="24" placeholder="Örn: deniz34" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500 transition" />
+          <div id="adminPinBox" class="hidden pt-1.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="adminPinInput" class="text-[11px] font-semibold text-amber-300">Admin PIN Girin</label>
+              <span id="adminActiveBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                Admin Aktif · Tüm Özellikler Açık
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="PIN kodu..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-amber-500/40 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+              <button id="verifyAdminPinBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">
+                Onayla
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Own Gender (Step 1) -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-medium text-zinc-300">1. Cinsiyetiniz</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-own-gender="Erkek" class="own-gender-btn py-2.5 px-3 rounded-xl text-sm font-medium border border-rose-500 bg-rose-500/15 text-white transition">
+              Erkek
+            </button>
+            <button type="button" data-own-gender="Kız" class="own-gender-btn py-2.5 px-3 rounded-xl text-sm font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white transition">
+              Kız
+            </button>
+          </div>
+        </div>
+
+        <!-- Target Gender Preference (Step 2 - Locked Girls/Boys like FTF.live) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="block text-xs font-medium text-zinc-300">2. Kiminle Eşleşmek İstersiniz?</span>
+            <span id="filterLockNote" class="hidden text-[11px] text-fuchsia-300">Özel kullanıcı ile açıldı</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-target-gender="Herkes" class="target-gender-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border border-violet-500 bg-violet-500/15 text-white transition">
+              Herkes
+            </button>
+            <button type="button" data-target-gender="Kız" class="target-gender-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white transition flex items-center justify-center gap-1">
+              <span class="lock-icon" data-lock-for="Kız">🔒</span>
+              <span>Sadece Kızlar</span>
+            </button>
+            <button type="button" data-target-gender="Erkek" class="target-gender-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white transition flex items-center justify-center gap-1">
+              <span class="lock-icon" data-lock-for="Erkek">🔒</span>
+              <span>Sadece Erkekler</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 leading-snug">
+            Kişinin IP'sine göre çevrilmiş; eğer uygun cinsiyete değilseniz banlanabilirsiniz.
+          </p>
+        </div>
+
+        <p id="lobbyError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2"></p>
+
+        <button id="enterChatBtn" type="button" class="w-full py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-rose-600 to-violet-600 hover:from-rose-500 hover:to-violet-500 text-white shadow-lg shadow-rose-600/20 transition">
+          Ücretsiz Sohbete Başla
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. LIVE VIDEO & TEXT CHAT ROOM -->
+  <main id="chatView" class="hidden flex-1 max-w-6xl w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1">
+      <!-- Video Area -->
+      <div class="lg:col-span-8 flex flex-col gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+          <!-- Remote Partner Video -->
+          <div class="relative aspect-[4/3] sm:aspect-auto sm:min-h-[340px] bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex items-center justify-center">
+            <video id="remoteVideo" autoplay playsinline class="w-full h-full hidden"></video>
+            <div id="remotePlaceholder" class="text-center p-6 space-y-3">
+              <div id="remoteAvatar" class="w-16 h-16 rounded-full bg-zinc-800 mx-auto flex items-center justify-center text-2xl font-bold text-zinc-300">
+                ?
+              </div>
+              <div>
+                <p id="remoteStatusTitle" class="text-sm font-semibold text-white">Hazır</p>
+                <p id="remoteStatusSub" class="text-xs text-zinc-400 mt-1">Eşleşmek için "Sonraki Eşleşme" butonuna dokunun.</p>
+              </div>
+            </div>
+            <!-- FTF.live-style Username + Country Badge -->
+            <div id="remoteNameTag" class="hidden absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/75 text-white border border-white/15 backdrop-blur-sm"></div>
+            <!-- Admin-Only 5-Minute & Permanent Ban Buttons -->
+            <div id="adminBanControls" class="hidden absolute top-2.5 left-2.5 flex items-center gap-1.5">
+              <button id="adminBanBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/30 border border-rose-400/50 transition">
+                BAN (5 Dk)
+              </button>
+              <button id="adminPermBanBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 hover:bg-orange-400 text-zinc-950 shadow-lg shadow-orange-500/30 border border-orange-300/60 transition">
+                Kalıcı BAN
+              </button>
+            </div>
+          </div>
+
+          <!-- Local User Video -->
+          <div class="relative aspect-[4/3] sm:aspect-auto sm:min-h-[340px] bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex items-center justify-center">
+            <video id="localVideo" autoplay playsinline muted class="w-full h-full mirror hidden"></video>
+            <div id="localOffOverlay" class="text-center p-4 space-y-2">
+              <div class="w-12 h-12 rounded-full bg-zinc-800 mx-auto flex items-center justify-center text-zinc-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <p class="text-xs text-zinc-400">Kamera kapalı veya izin yok</p>
+            </div>
+            <div id="localNameTag" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/75 text-zinc-100 border border-white/15 backdrop-blur-sm">Siz</div>
+          </div>
+        </div>
+
+        <!-- Action Controls Bar -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="nextMatchBtn" type="button" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 transition">
+              Sonraki Eşleşme
+            </button>
+            <button id="stopMatchBtn" type="button" class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+              Durdur
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="toggleMicBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+              Mikrofon: Açık
+            </button>
+            <button id="toggleCamBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+              Kamera: Açık
+            </button>
+            <button id="reportBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+              Şikayet Et
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Chat Sidebar -->
+      <div class="lg:col-span-4 bg-zinc-900 border border-zinc-800 rounded-2xl flex flex-col h-[340px] lg:h-auto lg:min-h-[430px] overflow-hidden">
+        <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
+          <span class="text-sm font-semibold text-white">Yazılı Sohbet</span>
+          <span id="activeFilterPill" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">Filtre: Herkes</span>
+        </div>
+        <div id="chatMessages" class="flex-1 p-3.5 overflow-y-auto space-y-2.5 text-xs sm:text-sm">
+          <div class="text-center text-xs text-zinc-500 py-2">Güvenliğiniz için kişisel bilgilerinizi paylaşmayın.</div>
+        </div>
+        <form id="chatForm" class="p-3 border-t border-zinc-800 flex items-center gap-2">
+          <input id="chatInput" type="text" placeholder="Bir mesaj yazın..." class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition">
+            Gönder
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- EMAIL & PAYMENT UNLOCK MODAL (For Locked Girls/Boys Gender Filter) -->
+  <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white">Cinsiyet Filtresi Kilidini Aç</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Sadece Kızlar / Sadece Erkekler seçimi kilitlidir. Ödeme ve aktivasyon iletişimi e-posta üzerinden yapılır.</p>
+        </div>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">🔒 Kilitli</span>
+      </div>
+
+      <form id="paymentForm" class="space-y-3">
+        <div class="space-y-1">
+          <label for="paymentEmailInput" class="block text-xs font-medium text-zinc-300">1. E-posta Adresiniz</label>
+          <input id="paymentEmailInput" type="email" required placeholder="ornek@eposta.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="space-y-1">
+          <label for="paymentMessageInput" class="block text-xs font-medium text-zinc-300">2. Ödeme &amp; İletişim Mesajınız</label>
+          <textarea id="paymentMessageInput" rows="3" required placeholder="Hangi cinsiyet filtresini açmak istediğinizi ve ödeme talebinizi yazın..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none"></textarea>
+        </div>
+        <p id="paymentStatusMsg" class="hidden text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="closePaymentBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Kapat</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">
+            Ödeme Talebi Gönder
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+      <h3 class="text-base font-bold text-white">Kullanıcıyı Şikayet Et</h3>
+      <p class="text-xs text-zinc-400">Uygunsuz davranış bildirdiğinizde görüşme anında sonlandırılır.</p>
+      <select id="reportReason" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white">
+        <option value="Uygunsuz görüntü / davranış">Uygunsuz görüntü / davranış</option>
+        <option value="Hakaret / taciz">Hakaret / taciz</option>
+        <option value="18 yaş altı şüphesi">18 yaş altı şüphesi</option>
+        <option value="Spam / reklam">Spam / reklam</option>
+      </select>
+      <div class="flex justify-end gap-2">
+        <button id="cancelReportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-zinc-800 text-zinc-300">Vazgeç</button>
+        <button id="confirmReportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white">Şikayet Et ve Geç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALWAYS-VISIBLE SLEEK MINI FOOTER -->
+  <footer class="w-full border-t border-zinc-800/80 bg-zinc-950/95 py-3 px-4 mt-auto">
+    <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 text-xs text-zinc-400">
+      <div class="w-5 h-5 rounded-md bg-gradient-to-br from-rose-500 to-violet-600 flex items-center justify-center shrink-0">
+        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <span class="font-semibold text-zinc-300">WordaMeetWas</span>
+      <span>·</span>
+      <span>All Rights Reserved</span>
+    </div>
+  </footer>
+
+  <!-- FULL-SCREEN SERVER ERROR OVERLAY -->
+  <div id="serverErrorOverlay" class="hidden fixed inset-0 z-[100] bg-zinc-950/98 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+    <div class="max-w-lg w-full bg-zinc-900 border border-rose-500/40 rounded-3xl p-8 shadow-2xl space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/40 mx-auto flex items-center justify-center text-rose-400">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A1 1 0 003.75 18h16.5a1 1 0 00.86-1.5L13.71 3.86a1 1 0 00-1.72 0z" />
+        </svg>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-400">
+        SERVER INTRUDUCE HAS BEEN NEED FIX
+      </h2>
+      <p id="serverErrorDetail" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        Sunucuya ulaşılamadı. Lütfen Firebase Realtime Database kurallarını (.read / .write) ve internet bağlantınızı kontrol edin.
+      </p>
+      <button id="retryServerBtn" type="button" class="w-full py-3 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-500 text-white transition">
+        Tekrar Dene
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-medium text-white shadow-xl"></div>
+
+  <script>
+    (function () {
+      // ===== 50 CRITICAL TERMS (15 URGENT SHOWN BY DEFAULT + 35 MORE ON "HEPSİNİ OKU") =====
+      const CRITICAL_TERMS = [
+        "18 Yaş Zorunluluğu: WordaMeetWas yalnızca 18 yaş ve üzeri bireylerin kullanımına açıktır; reşit olmayanların girişi kesinlikle yasaktır.",
+        "Hizmetin Niteliği: WordaMeetWas, kullanıcılar arasında eşler arası (WebRTC) görüntülü ve yazılı iletişim sağlayan bağımsız bir aracılık platformudur.",
+        "Kullanıcı Sorumluluğu: Kamera, mikrofon ve sohbet kutusu üzerinden paylaşılan her türlü görüntü, ses ve metinden yalnızca paylaşan kullanıcı sorumludur.",
+        "Platform Sorumluluk Reddi: WordaMeetWas kullanıcı içeriklerini önceden denetlemez; kullanıcı davranışlarından doğabilecek hiçbir hukuki veya cezai talepten sorumlu tutulamaz.",
+        "Kayıt ve Ekran Görüntüsü Yasağı: Karşı tarafın açık yazılı rızası olmadan ekran görüntüsü almak, video/ses kaydı yapmak ve bunları paylaşmak yasaktır.",
+        "Müstehcenlik ve Taciz Yasağı: Yasalara aykırı, şiddet içeren, nefret söylemi barındıran, taciz edici veya müstehcen yayın yapmak derhal kalıcı ban sebebidir.",
+        "Cinsiyet Doğruluğu ve IP Kuralı: Kişinin IP adresine ve konumuna göre çevrilen cinsiyet filtresinde yanlış cinsiyet beyan eden kullanıcılar sistem tarafından banlanır.",
+        "Özel Cinsiyet Filtresi Kilidi: 'Sadece Kızlar' ve 'Sadece Erkekler' filtreleri kilitli özelliklerdir; yalnızca yetkili veya ödeme ile kilidi açılan hesaplarca kullanılabilir.",
+        "Ödeme İletişim Kanalı: Ücretli özellikler ve kilit açma talepleri yalnızca site içi e-posta talep formu ve resmi e-posta yazışması üzerinden yürütülür.",
+        "Ödeme İadesi Şartları: Dijital özellik veya filtre kilidi açıldıktan sonra anında sunulan hizmet niteliği gereği, teknik hata dışında ücret iadesi yapılmaz.",
+        "Haksız Ters İbraz (Chargeback) Yasağı: Hizmet kullanıldıktan sonra bankalar üzerinden haksız ödeme itirazı başlatan hesaplar ve IP adresleri kalıcı olarak engellenir.",
+        "Gizlilik ve P2P İletim: Görüntü ve ses akışları doğrudan tarayıcılar arasında iletilir; WordaMeetWas sunucularında video veya ses kaydı depolanmaz.",
+        "Geçici Teknik Veriler: Eşleştirme ve güvenlik amacıyla yalnızca oturum süresince rumuz, ülke bilgisi, IP tabanlı güvenlik verisi ve cinsiyet seçimi işlenir.",
+        "Şikayet ve Anında Sonlandırma: Uygunsuz bir durumla karşılaştığınızda 'Sonraki Eşleşme' veya 'Şikayet Et' butonlarını kullanarak bağlantıyı anında kesebilirsiniz.",
+        "Sözleşme Bağlayıcılığı: Onay kutucuğunu işaretleyerek WordaMeetWas yöneticilerine karşı her türlü tazminat ve dava hakkından feragat ettiğinizi kabul edersiniz.",
+        "Kimlik Taklidi Yasağı: Başka bir gerçek veya tüzel kişiyi taklit etmek, sahte kamera yayını veya sanal kamera hilesi kullanmak yasaktır.",
+        "Ticari Reklam ve Spam Yasağı: Platform üzerinden izinsiz ürün satışı, link paylaşımı, bahis, kripto veya spam reklam yapmak yasaktır.",
+        "Dolandırıcılık Yasağı: Diğer kullanıcılardan para, hediye kartı, şifre veya kişisel finansal bilgi talep etmek kesinlikle yasaktır.",
+        "Kötüye Kullanım ve Bot Yasağı: Otomatik botlar, tarayıcı betikleri veya DDoS/yük bindirme araçlarıyla sisteme müdahale etmek suç teşkil eder.",
+        "Veri Güvenliği Sınırı: Kullanıcılar kendi cihazlarının ve internet bağlantılarının güvenliğinden bizzat sorumludur.",
+        "Ülke ve Konum Gösterimi: Eşleşme ekranında IP adresinize dayalı yaklaşık ülke bilginiz karşı tarafa gösterilebilir.",
+        "Kamera ve Mikrofon İzni: Tarayıcı üzerinden verilen medya izinleri istenildiği an cihaz ayarlarından veya sayfa kontrollerinden kapatılabilir.",
+        "Kesintisiz Hizmet Garantisi Yoktur: Platform 'olduğu gibi' sunulur; sunucu kesintileri veya bağlantı kopmalarından dolayı sorumluluk kabul edilmez.",
+        "Ödeme Fiyat Değişikliği: WordaMeetWas, kilit açma ve premium erişim ücretlerini önceden haber vermeksizin güncelleme hakkını saklı tutar.",
+        "Ödeme Doğrulama Süresi: E-posta üzerinden iletilen ödeme taleplerinin onaylanması ve hesabın tanımlanması manuel/otomatik kontrol süresine tabidir.",
+        "Üçüncü Taraf Ödeme Araçları: Ödeme sürecinde kullanılan harici banka veya ödeme sağlayıcılarının kendi şartları geçerlidir.",
+        "Ban Durumunda Ödeme: Topluluk kurallarını ihlal ettiği için banlanan kullanıcıların açık olan ücretli filtre hakları iptal edilir ve iade edilmez.",
+        "Kişisel Bilgi Paylaşımı: Sohbet sırasında telefon numarası, ev adresi, T.C. kimlik no veya banka bilgisi paylaşmak kullanıcının kendi riskidir.",
+        "Çocuk Güvenliği Sıfır Tolerans: 18 yaş altı bireylerin platformda görülmesi halinde oturum derhal sonlandırılır ve ilgili mercilere bildirilebilir.",
+        "Fikri Mülkiyet Hakları: WordaMeetWas adı, logosu, tasarımı ve kaynak kodları telif hakkı ile korunmaktadır; izinsiz kopyalanamaz.",
+        "Üçüncü Taraf Bağlantıları: Kullanıcıların sohbet kutusuna yazdığı harici bağlantılardan WordaMeetWas sorumlu değildir.",
+        "Zararlı Yazılım Yasağı: Sohbet üzerinden virüs, trojan veya kimlik avı (phishing) bağlantısı göndermek yasaktır.",
+        "Hesap ve Rumuz Kısıtlaması: Hakaret, ırkçılık veya yasa dışı ifade içeren kullanıcı isimleri engellenebilir.",
+        "Oturum Sonlandırma Hakkı: Platform, herhangi bir gerekçe göstermeksizin herhangi bir kullanıcının erişimini geçici veya kalıcı olarak durdurabilir.",
+        "Hukuki İşbirliği: Resmi adli makamlardan usulüne uygun talep gelmesi halinde mevcut teknik kayıtlar (IP/zaman damgası) paylaşılabilir.",
+        "Çerez ve Yerel Depolama: Tercihlerin hatırlanması için tarayıcının yerel depolama (localStorage) alanı kullanılabilir.",
+        "Mobil Veri Ücretleri: Hücresel veri üzerinden yapılan görüntülü görüşmelerde operatörünüzün veri ücretleri geçerlidir.",
+        "Cihaz Uyumluluğu: Eski tarayıcı sürümleri veya kısıtlı ağlar (kurumsal/okul Wi-Fi) WebRTC bağlantısını engelleyebilir.",
+        "Geri Bildirim ve İletişim: Tüm destek ve ödeme yazışmaları yalnızca belirtilen e-posta kanalı üzerinden kabul edilir.",
+        "Mücbir Sebep: Doğal afet, savaş, siber saldırı veya altyapı arızalarından kaynaklı kesintilerden platform sorumlu değildir.",
+        "Bölünebilirlik: Bu sözleşmenin herhangi bir maddesinin geçersiz sayılması, diğer 49 maddenin geçerliliğini etkilemez.",
+        "Sözleşme Güncellemeleri: WordaMeetWas bu şartları dilediği zaman güncelleyebilir; siteyi kullanmaya devam etmek güncellemeleri kabul etmek sayılır.",
+        "Devir Yasağı: Kullanıcılar bu sözleşmeden doğan hak ve yükümlülüklerini üçüncü kişilere devredemez.",
+        "Tek Taraflı Feragat Yoktur: Platformun bir ihlale hemen müdahale etmemesi, o hakkından feragat ettiği anlamına gelmez.",
+        "Dil ve Çeviri: Sözleşme metninin farklı dillere çevrilmiş sürümleri arasında çelişki olursa Türkçe metin esas alınır.",
+        "Vergi ve Yükümlülükler: Ödeme işlemlerinden doğabilecek yerel vergi veya banka komisyonları kullanıcıya aittir.",
+        "Ağır İhlal Tazminatı: Platforma kasıtlı zarar veren veya yasa dışı faaliyet yürüten kullanıcılar doğan tüm zararı karşılamakla yükümlüdür.",
+        "Anonimlik Sınırı: WebRTC bağlantısı doğası gereği karşı tarafa ağ sinyalleri iletebilir; mutlak ağ gizliliği garanti edilmez.",
+        "Eşleşme Algoritması: Eşleşmeler anlık çevrimiçi havuza göre yapılır; belirli bir kişiyle eşleşme garantisi verilmez.",
+        "Son Hüküm: Kullanıcı, bu 50 maddenin tamamını anlayarak dijital ortamda onayladığını ve WordaMeetWas kurallarına uyacağını beyan eder."
+      ];
+
+      // ===== STATE =====
+      const DEFAULT_FIREBASE_DB_URL = "https://themeetwas-default-rtdb.europe-west1.firebasedatabase.app";
+      const ICE_SERVERS = [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ];
+      const CRITICAL_COUNTRIES = {
+        TR: "🇹🇷 Türkiye",
+        DE: "🇩🇪 Almanya",
+        US: "🇺🇸 ABD",
+        GB: "🇬🇧 İngiltere",
+        FR: "🇫🇷 Fransa",
+        NL: "🇳🇱 Hollanda",
+        AZ: "🇦🇿 Azerbaycan",
+        RU: "🇷🇺 Rusya",
+        BR: "🇧🇷 Brezilya",
+        JP: "🇯🇵 Japonya",
+        CA: "🇨🇦 Kanada"
+      };
+      const UNKNOWN_COUNTRY = "🌍 Unknown";
+
+      const state = {
+        showAllTerms: false,
+        termsAccepted: false,
+        username: "",
+        country: UNKNOWN_COUNTRY,
+        ownGender: "Erkek",
+        targetGender: "Herkes",
+        isVipFemaleOnly: false,
+        isAdmin: false,
+        unlockedPaidFilters: false,
+        localStream: null,
+        micEnabled: true,
+        camEnabled: true,
+        inChat: false,
+        connected: false,
+        searching: false,
+        partner: null,
+        matchCycle: 0,
+        firebaseDbUrl: DEFAULT_FIREBASE_DB_URL,
+        pc: null,
+        dataChannel: null,
+        activeRoomId: null,
+        activeQueueId: null,
+        pollTimer: null
+      };
+
+      // ===== DOM ELEMENTS =====
+      const legalGate = document.getElementById("legalGate");
+      const termsList = document.getElementById("termsList");
+      const toggleAllTermsBtn = document.getElementById("toggleAllTermsBtn");
+      const acceptTermsCheckbox = document.getElementById("acceptTermsCheckbox");
+      const acceptTermsBtn = document.getElementById("acceptTermsBtn");
+      const openTermsAgainBtn = document.getElementById("openTermsAgainBtn");
+
+      const lobbyView = document.getElementById("lobbyView");
+      const lobbyVideo = document.getElementById("lobbyVideo");
+      const lobbyCameraPlaceholder = document.getElementById("lobbyCameraPlaceholder");
+      const cameraStatusText = document.getElementById("cameraStatusText");
+      const enableMediaBtn = document.getElementById("enableMediaBtn");
+      const lobbyMediaBadges = document.getElementById("lobbyMediaBadges");
+
+      const usernameInput = document.getElementById("usernameInput");
+      const onlineCounterText = document.getElementById("onlineCounterText");
+      const vipBadge = document.getElementById("vipBadge");
+      const adminPinBox = document.getElementById("adminPinBox");
+      const adminPinInput = document.getElementById("adminPinInput");
+      const verifyAdminPinBtn = document.getElementById("verifyAdminPinBtn");
+      const adminActiveBadge = document.getElementById("adminActiveBadge");
+      const adminBanControls = document.getElementById("adminBanControls");
+      const adminBanBtn = document.getElementById("adminBanBtn");
+      const adminPermBanBtn = document.getElementById("adminPermBanBtn");
+      const filterLockNote = document.getElementById("filterLockNote");
+      const lobbyError = document.getElementById("lobbyError");
+      const enterChatBtn = document.getElementById("enterChatBtn");
+
+      const chatView = document.getElementById("chatView");
+      const localVideo = document.getElementById("localVideo");
+      const localOffOverlay = document.getElementById("localOffOverlay");
+      const localNameTag = document.getElementById("localNameTag");
+      const remoteVideo = document.getElementById("remoteVideo");
+      const remotePlaceholder = document.getElementById("remotePlaceholder");
+      const remoteAvatar = document.getElementById("remoteAvatar");
+      const remoteStatusTitle = document.getElementById("remoteStatusTitle");
+      const remoteStatusSub = document.getElementById("remoteStatusSub");
+      const remoteNameTag = document.getElementById("remoteNameTag");
+
+      const nextMatchBtn = document.getElementById("nextMatchBtn");
+      const stopMatchBtn = document.getElementById("stopMatchBtn");
+      const toggleMicBtn = document.getElementById("toggleMicBtn");
+      const toggleCamBtn = document.getElementById("toggleCamBtn");
+      const reportBtn = document.getElementById("reportBtn");
+      const activeFilterPill = document.getElementById("activeFilterPill");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+
+      const paymentModal = document.getElementById("paymentModal");
+      const openPaymentHeaderBtn = document.getElementById("openPaymentHeaderBtn");
+      const closePaymentBtn = document.getElementById("closePaymentBtn");
+      const paymentForm = document.getElementById("paymentForm");
+      const paymentEmailInput = document.getElementById("paymentEmailInput");
+      const paymentMessageInput = document.getElementById("paymentMessageInput");
+      const paymentStatusMsg = document.getElementById("paymentStatusMsg");
+
+      const reportModal = document.getElementById("reportModal");
+      const cancelReportBtn = document.getElementById("cancelReportBtn");
+      const confirmReportBtn = document.getElementById("confirmReportBtn");
+      const homeLogoBtn = document.getElementById("homeLogoBtn");
+      const serverErrorOverlay = document.getElementById("serverErrorOverlay");
+      const serverErrorDetail = document.getElementById("serverErrorDetail");
+      const retryServerBtn = document.getElementById("retryServerBtn");
+      const toast = document.getElementById("toast");
+
+      function showServerError(detail) {
+        cleanupWebRTC();
+        state.searching = false;
+        serverErrorDetail.textContent = detail || "Sunucuya ulaşılamadı.";
+        serverErrorOverlay.classList.remove("hidden");
+      }
+
+      retryServerBtn.addEventListener("click", () => {
+        serverErrorOverlay.classList.add("hidden");
+        if (state.inChat) findNextMatch();
+      });
+
+      homeLogoBtn.addEventListener("click", () => {
+        if (!state.termsAccepted) return;
+        clearTimeout(findNextMatch._t);
+        state.searching = false;
+        state.inChat = false;
+        resetRemoteView("Hazır", "Eşleşmek için 'Sonraki Eşleşme' butonuna dokunun.");
+        paymentModal.classList.add("hidden");
+        reportModal.classList.add("hidden");
+        chatView.classList.add("hidden");
+        lobbyView.classList.remove("hidden");
+      });
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add("hidden"), 2800);
+      }
+
+      // ===== 1. RENDER 15 OR 50 TERMS =====
+      function renderTerms() {
+        termsList.innerHTML = "";
+        const count = state.showAllTerms ? CRITICAL_TERMS.length : 15;
+        for (let i = 0; i < count; i++) {
+          const li = document.createElement("li");
+          li.className = i < 15 ? "text-zinc-200" : "text-zinc-400";
+          li.textContent = CRITICAL_TERMS[i];
+          termsList.appendChild(li);
+        }
+        toggleAllTermsBtn.textContent = state.showAllTerms
+          ? "Sadece İlk 15 Acil Maddeyi Göster"
+          : "Hepsini Oku (50 Kritik Maddeyi Göster)";
+      }
+      renderTerms();
+
+      toggleAllTermsBtn.addEventListener("click", () => {
+        state.showAllTerms = !state.showAllTerms;
+        renderTerms();
+      });
+
+      acceptTermsCheckbox.addEventListener("change", () => {
+        const checked = acceptTermsCheckbox.checked;
+        acceptTermsBtn.disabled = !checked;
+        acceptTermsBtn.classList.toggle("opacity-40", !checked);
+        acceptTermsBtn.classList.toggle("cursor-not-allowed", !checked);
+      });
+
+      acceptTermsBtn.addEventListener("click", () => {
+        if (!acceptTermsCheckbox.checked) return;
+        state.termsAccepted = true;
+        legalGate.classList.add("hidden");
+        lobbyView.classList.remove("hidden");
+        requestCameraAndMic();
+      });
+
+      openTermsAgainBtn.addEventListener("click", () => {
+        legalGate.classList.remove("hidden");
+      });
+
+      // ===== 2. CAMERA & MICROPHONE ACCESS =====
+      async function requestCameraAndMic() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraStatusText.textContent = "Bu tarayıcı kamera/mikrofon erişimini desteklemiyor (HTTPS gerekir).";
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" },
+            audio: true
+          });
+          state.localStream = stream;
+          lobbyVideo.srcObject = stream;
+          lobbyVideo.classList.remove("hidden");
+          lobbyCameraPlaceholder.classList.add("hidden");
+          lobbyMediaBadges.classList.remove("hidden");
+
+          localVideo.srcObject = stream;
+          localVideo.classList.remove("hidden");
+          localOffOverlay.classList.add("hidden");
+        } catch (err) {
+          cameraStatusText.textContent = "Kamera/mikrofon izni verilmedi. İzin vermeden de yazılı sohbeti test edebilirsiniz.";
+        }
+      }
+
+      enableMediaBtn.addEventListener("click", requestCameraAndMic);
+
+      // ===== 3. GENDER SELECTION, LOCKED FILTERS & altaybaba982 RULE =====
+      function isFilterLocked(gender) {
+        if (gender === "Herkes") return false;
+        if (state.isVipFemaleOnly && gender === "Kız") return false;
+        if (state.unlockedPaidFilters) return false;
+        return true;
+      }
+
+      function renderGenderButtons() {
+        document.querySelectorAll(".own-gender-btn").forEach((btn) => {
+          const active = btn.dataset.ownGender === state.ownGender;
+          btn.className = active
+            ? "own-gender-btn py-2.5 px-3 rounded-xl text-sm font-medium border border-rose-500 bg-rose-500/15 text-white transition"
+            : "own-gender-btn py-2.5 px-3 rounded-xl text-sm font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white transition";
+        });
+
+        document.querySelectorAll(".target-gender-btn").forEach((btn) => {
+          const g = btn.dataset.targetGender;
+          const active = g === state.targetGender;
+          const locked = isFilterLocked(g);
+          const lockEl = btn.querySelector(".lock-icon");
+          if (lockEl) lockEl.classList.toggle("hidden", !locked);
+
+          if (active) {
+            btn.className = "target-gender-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border border-violet-500 bg-violet-500/15 text-white transition flex items-center justify-center gap-1";
+          } else if (locked) {
+            btn.className = "target-gender-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border border-amber-500/25 bg-zinc-950 text-zinc-300 hover:border-amber-500/60 transition flex items-center justify-center gap-1";
+          } else {
+            btn.className = "target-gender-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white transition flex items-center justify-center gap-1";
+          }
+        });
+      }
+      renderGenderButtons();
+
+      function activateAdminMode() {
+        state.isAdmin = true;
+        state.unlockedPaidFilters = true;
+        adminActiveBadge.classList.remove("hidden");
+        filterLockNote.textContent = "Admin: Tüm filtreler açık";
+        filterLockNote.classList.remove("hidden");
+        renderGenderButtons();
+        showToast("Admin modu aktif edildi. Tüm özellikler ücretsiz açıldı.");
+      }
+
+      function verifyAdminPin() {
+        if (adminPinInput.value.trim() === "20139") {
+          activateAdminMode();
+        } else {
+          state.isAdmin = false;
+          adminActiveBadge.classList.add("hidden");
+          showToast("Hatalı PIN kodu.");
+        }
+      }
+
+      verifyAdminPinBtn.addEventListener("click", verifyAdminPin);
+      adminPinInput.addEventListener("input", () => {
+        if (adminPinInput.value.trim() === "20139") {
+          activateAdminMode();
+        }
+      });
+
+      usernameInput.addEventListener("input", () => {
+        const val = usernameInput.value.trim().toLowerCase();
+        if (val === "altaybaba") {
+          adminPinBox.classList.remove("hidden");
+          state.isVipFemaleOnly = false;
+          vipBadge.classList.add("hidden");
+        } else {
+          adminPinBox.classList.add("hidden");
+          state.isAdmin = false;
+          state.unlockedPaidFilters = false;
+          adminActiveBadge.classList.add("hidden");
+          adminPinInput.value = "";
+          if (val === "altaybaba982") {
+            state.isVipFemaleOnly = true;
+            state.targetGender = "Kız";
+            vipBadge.classList.remove("hidden");
+            filterLockNote.textContent = "Özel kullanıcı ile açıldı";
+            filterLockNote.classList.remove("hidden");
+          } else {
+            state.isVipFemaleOnly = false;
+            if (state.targetGender !== "Herkes") {
+              state.targetGender = "Herkes";
+            }
+            vipBadge.classList.add("hidden");
+            filterLockNote.classList.add("hidden");
+          }
+        }
+        renderGenderButtons();
+      });
+
+      document.querySelectorAll(".own-gender-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ownGender = btn.dataset.ownGender;
+          renderGenderButtons();
+        });
+      });
+
+      document.querySelectorAll(".target-gender-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const g = btn.dataset.targetGender;
+          if (isFilterLocked(g)) {
+            paymentStatusMsg.classList.add("hidden");
+            paymentModal.classList.remove("hidden");
+            return;
+          }
+          state.targetGender = g;
+          renderGenderButtons();
+        });
+      });
+
+      function sanitizeKey(str) {
+        return String(str || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      }
+
+      async function checkUserBan(username) {
+        const key = sanitizeKey(username);
+        const now = Date.now();
+        try {
+          const localBan = Number(localStorage.getItem("wmw_ban_" + key) || 0);
+          if (localBan > now) return localBan;
+        } catch (e) {}
+        if (state.firebaseDbUrl && key) {
+          try {
+            const base = state.firebaseDbUrl.replace(/\/+$/, "");
+            const res = await fetch(`${base}/bans/${key}.json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && (data.permanent || (data.bannedUntil && data.bannedUntil > now))) {
+                return data.permanent ? Infinity : data.bannedUntil;
+              }
+            }
+          } catch (e) {}
+        }
+        return 0;
+      }
+
+      enterChatBtn.addEventListener("click", async () => {
+        const name = usernameInput.value.trim();
+        if (!name) {
+          lobbyError.textContent = "Lütfen devam etmek için bir kullanıcı ismi girin.";
+          lobbyError.classList.remove("hidden");
+          return;
+        }
+        if (name.toLowerCase() === "altaybaba" && !state.isAdmin) {
+          lobbyError.textContent = "Admin girişi için lütfen PIN kodunu (20139) onaylayın.";
+          lobbyError.classList.remove("hidden");
+          return;
+        }
+
+        const bannedUntil = await checkUserBan(name);
+        if (bannedUntil === Infinity || bannedUntil > 9000000000000) {
+          lobbyError.textContent = "Sunucudan kalıcı olarak banlandınız.";
+          lobbyError.classList.remove("hidden");
+          return;
+        }
+        if (bannedUntil > Date.now()) {
+          const secs = Math.ceil((bannedUntil - Date.now()) / 1000);
+          const mins = Math.floor(secs / 60);
+          const rem = secs % 60;
+          lobbyError.textContent = `Sunucudan 5 dakika banlandınız. Kalan süre: ${mins} dk ${rem} sn.`;
+          lobbyError.classList.remove("hidden");
+          return;
+        }
+
+        lobbyError.classList.add("hidden");
+        state.username = name;
+        state.inChat = true;
+        localNameTag.textContent = `${name}${state.isAdmin ? " [ADMIN]" : ""} · ${state.country} (${state.ownGender})`;
+        activeFilterPill.textContent = state.targetGender === "Herkes" ? "Filtre: Herkes" : `Filtre: Sadece ${state.targetGender}lar`;
+
+        lobbyView.classList.add("hidden");
+        chatView.classList.remove("hidden");
+        findNextMatch();
+      });
+
+      // ===== 4. PAYMENT VIA EMAIL MODAL =====
+      openPaymentHeaderBtn.addEventListener("click", () => {
+        paymentStatusMsg.classList.add("hidden");
+        paymentModal.classList.remove("hidden");
+      });
+      closePaymentBtn.addEventListener("click", () => {
+        paymentModal.classList.add("hidden");
+      });
+
+      paymentForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = paymentEmailInput.value.trim();
+        const msg = paymentMessageInput.value.trim();
+        if (!email || !msg) return;
+        paymentStatusMsg.textContent = `Talebiniz alındı (${email}). Ödeme detayları e-posta üzerinden paylaşılacaktır.`;
+        paymentStatusMsg.classList.remove("hidden");
+        paymentEmailInput.value = "";
+        paymentMessageInput.value = "";
+        showToast("Ödeme iletişim talebiniz gönderildi.");
+      });
+
+      // ===== 5. MATCHING & CHAT LOGIC =====
+      function appendMessage(sender, text, isSystem = false) {
+        const div = document.createElement("div");
+        if (isSystem) {
+          div.className = "text-center text-[11px] text-zinc-400 bg-zinc-950/70 rounded-lg py-1.5 px-2.5";
+          div.textContent = text;
+        } else {
+          const isMe = sender === state.username;
+          div.className = isMe ? "flex flex-col items-end" : "flex flex-col items-start";
+          const bubble = document.createElement("div");
+          bubble.className = isMe
+            ? "max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm bg-violet-600 text-white text-xs sm:text-sm"
+            : "max-w-[85%] px-3 py-2 rounded-2xl rounded-bl-sm bg-zinc-800 text-zinc-100 text-xs sm:text-sm";
+          const label = document.createElement("span");
+          label.className = "block text-[10px] opacity-75 mb-0.5 font-semibold";
+          label.textContent = sender;
+          const body = document.createElement("span");
+          body.textContent = text;
+          bubble.appendChild(label);
+          bubble.appendChild(body);
+          div.appendChild(bubble);
+        }
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function cleanupWebRTC() {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+        if (state.dataChannel) {
+          try { state.dataChannel.close(); } catch (e) {}
+          state.dataChannel = null;
+        }
+        if (state.pc) {
+          try { state.pc.close(); } catch (e) {}
+          state.pc = null;
+        }
+        if (state.activeQueueId && state.firebaseDbUrl) {
+          const base = state.firebaseDbUrl.replace(/\/+$/, "");
+          fetch(`${base}/queue/${state.activeQueueId}.json`, { method: "DELETE" }).catch(() => {});
+          state.activeQueueId = null;
+        }
+        state.activeRoomId = null;
+      }
+
+      function resetRemoteView(title, sub) {
+        cleanupWebRTC();
+        state.connected = false;
+        state.partner = null;
+        remoteVideo.classList.add("hidden");
+        remoteVideo.srcObject = null;
+        remotePlaceholder.classList.remove("hidden");
+        remoteNameTag.classList.add("hidden");
+        adminBanControls.classList.add("hidden");
+        remoteAvatar.textContent = "?";
+        remoteStatusTitle.textContent = title;
+        remoteStatusSub.textContent = sub;
+      }
+
+      function updateOnlineCounter(realCount) {
+        const count = Math.max(1, Number(realCount) || 1);
+        onlineCounterText.textContent = `${(count + 500).toLocaleString("tr-TR")} çevrimiçi`;
+      }
+
+      async function detectCountryFromIP() {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 2500);
+          const res = await fetch("https://ipwho.is/", { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const data = await res.json();
+          const code = data && data.country_code ? String(data.country_code).toUpperCase() : "";
+          state.country = CRITICAL_COUNTRIES[code] || UNKNOWN_COUNTRY;
+        } catch (e) {
+          state.country = UNKNOWN_COUNTRY;
+        }
+        if (state.inChat && state.username) {
+          localNameTag.textContent = `${state.username} · ${state.country} (${state.ownGender})`;
+        }
+      }
+      detectCountryFromIP();
+      updateOnlineCounter(1);
+
+      function isSameCountry(c1, c2) {
+        if (!c1 || !c2) return false;
+        if (c1 === UNKNOWN_COUNTRY || c2 === UNKNOWN_COUNTRY) return false;
+        return c1 === c2;
+      }
+
+      function isMyCameraOn() {
+        return !!(state.localStream && state.camEnabled && state.localStream.getVideoTracks().some((t) => t.enabled));
+      }
+
+      // Camera-off users have 1/5 (20%) chance to match camera-on users; plus 5 same / 10 other country ratio
+      function selectMatchCandidate(candidates, getCountryFn, getCamFn) {
+        if (!candidates || candidates.length === 0) return null;
+
+        const myCamOn = isMyCameraOn();
+        let camFiltered = candidates;
+        if (!myCamOn) {
+          const allowCamOn = Math.random() < 0.2;
+          const byCam = candidates.filter((item) => (allowCamOn ? getCamFn(item) === true : getCamFn(item) === false));
+          if (byCam.length > 0) camFiltered = byCam;
+        } else {
+          const byCamOn = candidates.filter((item) => getCamFn(item) !== false);
+          if (byCamOn.length > 0) camFiltered = byCamOn;
+        }
+
+        const preferSame = (state.matchCycle % 15) < 5 && state.country !== UNKNOWN_COUNTRY;
+        state.matchCycle = (state.matchCycle + 1) % 15;
+
+        const preferred = camFiltered.filter((item) => {
+          const same = isSameCountry(state.country, getCountryFn(item));
+          return preferSame ? same : !same;
+        });
+
+        const pool = preferred.length > 0 ? preferred : camFiltered;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function findNextMatch() {
+        clearTimeout(findNextMatch._t);
+        state.searching = true;
+        chatMessages.innerHTML = "";
+        resetRemoteView("Eşleşme Aranıyor...", `${state.targetGender === "Herkes" ? "Uygun bir kişi" : "Sadece " + state.targetGender + "lar"} aranıyor...`);
+        appendMessage("", "Yeni eşleşme aranıyor...", true);
+
+        if (!state.firebaseDbUrl) {
+          showServerError("Sunucu adresi tanımlı değil.");
+          return;
+        }
+        startFirebaseSignaling();
+      }
+
+      function createPeerConnection(roomId, role, partnerInfo) {
+        const base = state.firebaseDbUrl.replace(/\/+$/, "");
+        const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+        state.pc = pc;
+        state.activeRoomId = roomId;
+
+        if (state.localStream) {
+          state.localStream.getTracks().forEach((track) => pc.addTrack(track, state.localStream));
+        }
+
+        const remoteStream = new MediaStream();
+        pc.ontrack = (event) => {
+          event.streams[0].getTracks().forEach((track) => remoteStream.addTrack(track));
+          remoteVideo.srcObject = remoteStream;
+          remoteVideo.classList.remove("hidden");
+          remotePlaceholder.classList.add("hidden");
+        };
+
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            const bucket = role === "caller" ? "callerCandidates" : "calleeCandidates";
+            fetch(`${base}/rooms/${roomId}/${bucket}.json`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(event.candidate.toJSON())
+            }).catch(() => {});
+          }
+        };
+
+        const bindDataChannel = (dc) => {
+          state.dataChannel = dc;
+          dc.onmessage = (ev) => {
+            if (ev.data === "__ADMIN_BAN__" || ev.data === "__ADMIN_PERM_BAN__") {
+              const isPerm = ev.data === "__ADMIN_PERM_BAN__";
+              const until = isPerm ? 9999999999999 : Date.now() + 5 * 60 * 1000;
+              try { localStorage.setItem("wmw_ban_" + sanitizeKey(state.username), String(until)); } catch (e) {}
+              cleanupWebRTC();
+              state.inChat = false;
+              chatView.classList.add("hidden");
+              lobbyView.classList.remove("hidden");
+              lobbyError.textContent = isPerm
+                ? "Admin tarafından sunucudan kalıcı olarak banlandınız."
+                : "Admin tarafından sunucudan 5 dakika banlandınız.";
+              lobbyError.classList.remove("hidden");
+              showToast(isPerm ? "Sunucudan kalıcı olarak banlandınız." : "Sunucudan 5 dakika banlandınız.");
+              return;
+            }
+            if (state.partner) {
+              appendMessage(state.partner.username || state.partner.name || "Misafir", ev.data);
+            }
+          };
+        };
+
+        if (role === "caller") {
+          bindDataChannel(pc.createDataChannel("chat"));
+        } else {
+          pc.ondatachannel = (ev) => bindDataChannel(ev.channel);
+        }
+
+        if (partnerInfo) {
+          const pCountry = partnerInfo.country || UNKNOWN_COUNTRY;
+          state.partner = partnerInfo;
+          remoteAvatar.textContent = (partnerInfo.username || "?")[0].toUpperCase();
+          remoteStatusTitle.textContent = `${partnerInfo.username} · ${pCountry}`;
+          remoteStatusSub.textContent = "Görüntü bağlanıyor...";
+          remoteNameTag.textContent = `${partnerInfo.username} · ${pCountry} (${partnerInfo.ownGender || ""})`;
+          remoteNameTag.classList.remove("hidden");
+          if (state.isAdmin) adminBanControls.classList.remove("hidden");
+        }
+
+        return pc;
+      }
+
+      async function startFirebaseSignaling() {
+        const base = state.firebaseDbUrl.replace(/\/+$/, "");
+        try {
+          const res = await fetch(`${base}/queue.json`);
+          if (!res.ok) throw new Error(`HTTP ${res.status} (${res.status === 401 ? "Firebase Rules izni kapalı" : "Sunucu hatası"})`);
+          const queue = (await res.json()) || {};
+          const now = Date.now();
+          const allUsers = Object.entries(queue).filter(([, u]) => u && (!u.ts || now - u.ts < 120000));
+          updateOnlineCounter(allUsers.length + 1);
+
+          const entries = allUsers.filter(([, user]) => {
+            if (!user || user.username === state.username) return false;
+            const matchesMyTarget = state.targetGender === "Herkes" || user.ownGender === state.targetGender;
+            const matchesTheirTarget = user.targetGender === "Herkes" || user.targetGender === state.ownGender;
+            return matchesMyTarget && matchesTheirTarget;
+          });
+
+          const chosen = selectMatchCandidate(entries, ([, user]) => user.country || UNKNOWN_COUNTRY, ([, user]) => user.hasCamera !== false);
+          if (chosen) {
+            const [partnerId, partner] = chosen;
+            await fetch(`${base}/queue/${partnerId}.json`, { method: "DELETE" });
+            const roomId = partner.roomId || `room_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const pc = createPeerConnection(roomId, "caller", partner);
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            await fetch(`${base}/rooms/${roomId}.json`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                offer: { type: offer.type, sdp: offer.sdp },
+                caller: { username: state.username, country: state.country, ownGender: state.ownGender }
+              })
+            });
+
+            state.searching = false;
+            state.connected = true;
+            const pCountry = partner.country || UNKNOWN_COUNTRY;
+            appendMessage("", `${partner.username} (${pCountry}) ile eşleştiniz.`, true);
+
+            const addedIce = new Set();
+            state.pollTimer = setInterval(async () => {
+              if (!state.pc || !state.connected) return;
+              try {
+                const r = await fetch(`${base}/rooms/${roomId}.json`);
+                const room = await r.json();
+                if (!room) return;
+                if (room.answer && !pc.currentRemoteDescription) {
+                  await pc.setRemoteDescription(new RTCSessionDescription(room.answer));
+                }
+                if (room.calleeCandidates) {
+                  for (const [cid, cand] of Object.entries(room.calleeCandidates)) {
+                    if (!addedIce.has(cid)) {
+                      addedIce.add(cid);
+                      await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                    }
+                  }
+                }
+              } catch (e) {}
+            }, 1000);
+          } else {
+            const roomId = `room_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const qRes = await fetch(`${base}/queue.json`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                username: state.username,
+                country: state.country,
+                ownGender: state.ownGender,
+                targetGender: state.targetGender,
+                hasCamera: isMyCameraOn(),
+                roomId,
+                ts: Date.now()
+              })
+            });
+            const qData = await qRes.json();
+            state.activeQueueId = qData && qData.name ? qData.name : null;
+            appendMessage("", "Kuyruğa eklendiniz, uygun kullanıcı bekleniyor...", true);
+
+            const addedIce = new Set();
+            state.pollTimer = setInterval(async () => {
+              if (!state.searching && !state.connected) return;
+              try {
+                const r = await fetch(`${base}/rooms/${roomId}.json`);
+                const room = await r.json();
+                if (room && room.offer && !state.pc) {
+                  state.searching = false;
+                  state.connected = true;
+                  state.activeQueueId = null;
+                  const pc = createPeerConnection(roomId, "callee", room.caller || { username: "Misafir", country: UNKNOWN_COUNTRY, ownGender: "" });
+                  await pc.setRemoteDescription(new RTCSessionDescription(room.offer));
+                  const answer = await pc.createAnswer();
+                  await pc.setLocalDescription(answer);
+                  await fetch(`${base}/rooms/${roomId}.json`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ answer: { type: answer.type, sdp: answer.sdp } })
+                  });
+                  const cName = room.caller ? room.caller.username : "Misafir";
+                  const cCountry = room.caller ? room.caller.country : UNKNOWN_COUNTRY;
+                  appendMessage("", `${cName} (${cCountry}) ile eşleştiniz.`, true);
+                }
+                if (room && room.callerCandidates && state.pc && state.pc.remoteDescription) {
+                  for (const [cid, cand] of Object.entries(room.callerCandidates)) {
+                    if (!addedIce.has(cid)) {
+                      addedIce.add(cid);
+                      await state.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                    }
+                  }
+                }
+              } catch (e) {}
+            }, 1000);
+          }
+        } catch (err) {
+          showServerError(`Sunucu hatası: ${err && err.message ? err.message : "Bağlantı kurulamadı"}`);
+        }
+      }
+
+      nextMatchBtn.addEventListener("click", findNextMatch);
+
+      stopMatchBtn.addEventListener("click", () => {
+        clearTimeout(findNextMatch._t);
+        state.searching = false;
+        resetRemoteView("Görüşme Durduruldu", "Yeniden bağlanmak için 'Sonraki Eşleşme' butonuna dokunun.");
+        appendMessage("", "Görüşme durduruldu.", true);
+      });
+
+      toggleMicBtn.addEventListener("click", () => {
+        state.micEnabled = !state.micEnabled;
+        if (state.localStream) {
+          state.localStream.getAudioTracks().forEach((t) => { t.enabled = state.micEnabled; });
+        }
+        toggleMicBtn.textContent = state.micEnabled ? "Mikrofon: Açık" : "Mikrofon: Kapalı";
+      });
+
+      toggleCamBtn.addEventListener("click", () => {
+        state.camEnabled = !state.camEnabled;
+        if (state.localStream) {
+          state.localStream.getVideoTracks().forEach((t) => { t.enabled = state.camEnabled; });
+        }
+        toggleCamBtn.textContent = state.camEnabled ? "Kamera: Açık" : "Kamera: Kapalı";
+        localOffOverlay.classList.toggle("hidden", state.camEnabled && !!state.localStream);
+      });
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendMessage(state.username, text);
+        chatInput.value = "";
+        if (state.dataChannel && state.dataChannel.readyState === "open") {
+          state.dataChannel.send(text);
+        }
+      });
+
+      // Admin 5-Minute Server Ban Handler
+      adminBanBtn.addEventListener("click", async () => {
+        if (!state.isAdmin || !state.partner) return;
+        const targetName = state.partner.username || state.partner.name || "Misafir";
+        const key = sanitizeKey(targetName);
+        const bannedUntil = Date.now() + 5 * 60 * 1000;
+
+        if (state.dataChannel && state.dataChannel.readyState === "open") {
+          try { state.dataChannel.send("__ADMIN_BAN__"); } catch (e) {}
+        }
+        try { localStorage.setItem("wmw_ban_" + key, String(bannedUntil)); } catch (e) {}
+
+        if (state.firebaseDbUrl && key) {
+          const base = state.firebaseDbUrl.replace(/\/+$/, "");
+          fetch(`${base}/bans/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: targetName,
+              bannedUntil,
+              bannedBy: state.username,
+              reason: "Admin Ban (5 dk)"
+            })
+          }).catch(() => {});
+        }
+
+        showToast(`${targetName} sunucudan 5 dakika banlandı.`);
+        findNextMatch();
+      });
+
+      adminPermBanBtn.addEventListener("click", async () => {
+        if (!state.isAdmin || !state.partner) return;
+        const targetName = state.partner.username || state.partner.name || "Misafir";
+        const key = sanitizeKey(targetName);
+        const bannedUntil = 9999999999999;
+
+        if (state.dataChannel && state.dataChannel.readyState === "open") {
+          try { state.dataChannel.send("__ADMIN_PERM_BAN__"); } catch (e) {}
+        }
+        try { localStorage.setItem("wmw_ban_" + key, String(bannedUntil)); } catch (e) {}
+
+        if (state.firebaseDbUrl && key) {
+          const base = state.firebaseDbUrl.replace(/\/+$/, "");
+          fetch(`${base}/bans/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: targetName,
+              permanent: true,
+              bannedUntil,
+              bannedBy: state.username,
+              reason: "Kalıcı Admin Ban"
+            })
+          }).catch(() => {});
+        }
+
+        showToast(`${targetName} sunucudan kalıcı olarak banlandı.`);
+        findNextMatch();
+      });
+
+      // Report Modal
+      reportBtn.addEventListener("click", () => reportModal.classList.remove("hidden"));
+      cancelReportBtn.addEventListener("click", () => reportModal.classList.add("hidden"));
+      confirmReportBtn.addEventListener("click", () => {
+        reportModal.classList.add("hidden");
+        showToast("Şikayetiniz kaydedildi. Yeni eşleşmeye geçiliyor.");
+        findNextMatch();
+      });
+    })();
+  </script>
+</body>
+</html>
